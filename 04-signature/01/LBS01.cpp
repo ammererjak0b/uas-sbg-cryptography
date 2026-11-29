@@ -77,14 +77,14 @@ int main(const int argc, const char * const argv [])
   return 0;
 }
 
-template <size_t N> // N = array size in bytes
-void libsodium_to_GMP(const unsigned char (&libsodium_value)[N], mpz_class &GMP_value) // from the assignment
+template <size_t N> //Number of bytes (array size)
+void libsodium_to_GMP(const unsigned char (&libsodium_value)[N], mpz_class &GMP_value)
 {
   GMP_value = 0;
   for (const auto &libsodium_byte : libsodium_value)
   {
-    GMP_value *= 256; // shift 1 byte left
-    GMP_value += libsodium_byte; // add next byte
+    GMP_value *= 256;
+    GMP_value += libsodium_byte;
   }
 }
 

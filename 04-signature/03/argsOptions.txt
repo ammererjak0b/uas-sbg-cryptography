@@ -1,0 +1,2 @@
+sign hallo
+verify <signedMessageHex> <publicKeyHex>

@@ -2,3 +2,4 @@
 *.exe
 .submission/
 .templates/
+*.pem
