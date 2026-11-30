@@ -137,7 +137,7 @@ bool clientReadPrivateKey(const std::string &pemFile){ // uses certhelp.cpp prov
   if(!ReadPrivateKeyFromFile(pemFile.c_str(), d, N)){
     return false;
   }
-   std::cout << "Successfully read pem File." << std::endl;
+  std::cout << "Successfully read pem File." << std::endl;
   return true;
 }
 
@@ -165,8 +165,8 @@ bool serverCreateChallenge(const std::string &crtFile){
   mpz_class c;
   mpz_powm(c.get_mpz_t(), r.get_mpz_t(), e.get_mpz_t(), N.get_mpz_t()); // c = r^e mod N
 
-  std::cout << "Challenge: " << c << std::endl;
-  std::cout << "Random number: " << r << std::endl;
+  std::cout << "C: " << c << std::endl;
+  std::cout << "r: " << r << std::endl;
   return true;
 }
 
@@ -186,7 +186,7 @@ bool clientCreateResponse(const std::string &challengeAsString, const std::strin
   mpz_class r;
   mpz_powm(r.get_mpz_t(), c.get_mpz_t(), d.get_mpz_t(), N.get_mpz_t()); // r = c^d mod N
 
-  const std::string rAsString = r.get_str(); 
+  const std::string rAsString = r.get_str(10);  
   const mpz_class h = hashToGMP(rAsString.c_str(), rAsString.length()); // SHA-512
 
   std::cout << h << std::endl;
@@ -197,11 +197,11 @@ bool clientCreateResponse(const std::string &challengeAsString, const std::strin
 /// wenn er gleich ist, weiß der Server das Client den richtigen Key hat
 /// wenn ungleich, wird abgelehnt
 bool serverVerifyResponse(const std::string &responseAsString, const std::string &randomAsString){
-  const mpz_class response(responseAsString); // h from client
-  const mpz_class expected = hashToGMP(randomAsString.c_str(), randomAsString.length()); 
+  const mpz_class h(responseAsString); // h from client
+  const mpz_class hNew = hashToGMP(randomAsString.c_str(), randomAsString.length()); 
 
   // [AI-1]: 
-  if (response == expected){
+  if (h == hNew){
     std::cout << "Authenticated successfully" << std::endl;
   }
   else{
