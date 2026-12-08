@@ -24,10 +24,10 @@ int main(const int argc, const char * const argv[])
     return 3;
   }
 
+  /// AI-USAGE[0]: Asked for a way to read a html file as a String. Claude came up with this. 
   // read original file, hash and get first 4 hex digits.
   std::stringstream fileContent;
-  fileContent << inputFile.rdbuf(); // whole file into one stream
-  
+  fileContent << inputFile.rdbuf(); // whole file into one stream  (like File.ReadAllText() in C#). rdbuf points to the filestreams internal buffer which contains all the filebytes.
   const std::string originalMessage = fileContent.str(); // whole file as one string
 
   unsigned char originalHash[crypto_hash_sha256_BYTES];  
@@ -40,11 +40,11 @@ int main(const int argc, const char * const argv[])
   sodium_bin2hex(firstFourHexDigitsOfOriginalHash, sizeof firstFourHexDigitsOfOriginalHash, originalHash, 2); 
   std::cout << "First 4 hex digitis of the original document:" << firstFourHexDigitsOfOriginalHash << std::endl;
 
-  /// AI-USAGE[0] Claude Sonnet 5.5: I asked if I could just edit the original string and we had a brief discussion how to do it. 
+  /// AI-USAGE[1] Claude Sonnet 5.5: I asked if I could just edit the original string and we had a brief discussion how to do it. 
   /// In this discussion Claude came up with the idea of using the counter as a edit in the loop until we find a collison. 
   // prepare the new fake document
   std::string fakeMessage = originalMessage; // copy original
-  const size_t amountPosition = fakeMessage.find("100"); // where is the amount [3]  
+  const size_t amountPosition = fakeMessage.find("100"); // where is the amount 
   fakeMessage.replace(amountPosition, 3, "200"); // position, amount of chars and the value
 
   const size_t commentPosition = fakeMessage.find("</body>"); // the invisible comment goes in front of the body   
@@ -52,26 +52,30 @@ int main(const int argc, const char * const argv[])
   const std::string fakeEnd = fakeMessage.substr(commentPosition); // everything after the comment
 
   // brute force attempt until a collison happens.   
-  unsigned long trys = 0; // counter, which also acts as the edit in the comment
+  size_t counter = 0; // counter, which also acts as the edit in the comment
   while(true){
-    const std::string fakeText = fakeStart + "<!-- " + std::to_string(trys) + " -->" + fakeEnd; // comment is invisible in the browser, but changes the hash
 
-    unsigned char fakeHash[crypto_hash_sha256_BYTES]; // full hash of this try [0]
-    crypto_hash_sha256(fakeHash, reinterpret_cast<const unsigned char*>(fakeText.c_str()), fakeText.size());
+    const std::string fakeMessageWithComment = fakeStart + "<!-- " + std::to_string(counter) + " -->" + fakeEnd; // comment is invisible in the browser, but changes the hash
+
+    unsigned char fakeHash[crypto_hash_sha256_BYTES]; // full hash of this try 
+    crypto_hash_sha256(fakeHash, reinterpret_cast<const unsigned char*>(fakeMessageWithComment.c_str()), fakeMessageWithComment.size());
 
     char firstFourHexDigitsOfFakeHash[5]; 
     sodium_bin2hex(firstFourHexDigitsOfFakeHash, sizeof firstFourHexDigitsOfFakeHash, fakeHash, 2); 
 
     if(strcmp(firstFourHexDigitsOfFakeHash, firstFourHexDigitsOfOriginalHash) == 0){ // strcmp cause with == on char[] compares per adress not per adress
       std::cout << "Fake hash (first 4 hex digits):" << firstFourHexDigitsOfFakeHash << std::endl;
-      std::cout << "Trys: " << trys + 1 << std::endl;
+      std::cout << "Tries: " << counter << std::endl;
       std::cout << "Fake document: " << std::endl;
-      std::cout << fakeText << std::endl;
-      std::ofstream outputFile("fake.html", std::ios::binary);
-      outputFile << fakeText;
+      std::cout << fakeMessageWithComment << std::endl;
+      
+      std::ofstream outputFile("fake.html");
+      outputFile << fakeMessageWithComment;
+
       return 0;
     }
-    trys++;
+    counter++;
   }  
+
   return 0;
 }

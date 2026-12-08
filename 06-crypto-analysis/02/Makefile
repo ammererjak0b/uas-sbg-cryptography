@@ -1,5 +1,5 @@
 CXX ?= g++
-CXXFLAGS += -c -Wall -Wextra -Werror
+CXXFLAGS += -c -Wall -Wextra
 LDFLAGS += -lsodium
 
 SRC = $(wildcard *.cpp)
@@ -9,15 +9,15 @@ OBJ = $(SRC:.cpp=.o)
 all: Release
 
 Debug: CXXFLAGS += -g
-Debug: test
+Debug: main.exe
 
-Release: test
+Release: main.exe
 
-test: $(OBJ)
+main.exe: $(OBJ)
 	$(CXX) -o $@ $^ $(LDFLAGS)
 
 %.o: %.cpp $(HDR)
 	$(CXX) $(CXXFLAGS) $< -o $@
 
 clean:
-	rm -f $(OBJ) test
+	rm -f $(OBJ) main.exe
